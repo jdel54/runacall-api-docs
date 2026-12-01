@@ -1454,6 +1454,16 @@
               "AC replacement + new smart thermostat install. Includes 10-year parts warranty."
             ]
           },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Customer-supplied reference for the estimate — the customer's own PO / work-order / ticket number, printed on the estimate as \"PO #\". Copied to the job when the estimate is approved. Distinct from the outbound Purchase Orders resource. Null when none.",
+            "examples": [
+              "PO-44821"
+            ]
+          },
           "converted_job_id": {
             "type": [
               "string",
@@ -1710,6 +1720,16 @@
             ],
             "examples": [
               "Service call + evaporator coil replacement. Net 30."
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Customer-supplied reference for the invoice — the customer's own PO / work-order / ticket number, printed on the invoice as \"PO #\". Starts as a copy of the job's `reference` and can then be edited on the invoice. Distinct from the outbound Purchase Orders resource. Null when none.",
+            "examples": [
+              "PO-44821"
             ]
           },
           "membership_id": {
