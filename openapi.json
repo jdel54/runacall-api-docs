@@ -6274,6 +6274,398 @@
           }
         }
       },
+      "EstimateWriteResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Estimate"
+          },
+          "send": {
+            "$ref": "#/components/schemas/EstimateSendResult"
+          }
+        }
+      },
+      "EstimateSendResult": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean",
+            "description": "`true` when the estimate went out by at least one channel. When `false` the customer did not get it and `error` says why: call the send request again once it is fixed."
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email",
+              "text",
+              "both"
+            ],
+            "description": "`email` (default), `text`, or `both`. A text needs the Messaging add-on and a mobile number on the customer."
+          },
+          "texted_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number the text went to, when one was sent.",
+            "examples": [
+              "+18605550142"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it was not sent. With `channel: both` and `sent: true`, why the text half did not go out.",
+            "examples": [
+              "No email address. Enter an email to send the estimate."
+            ]
+          }
+        },
+        "description": "Present when the request asked for a send."
+      },
+      "EstimateWriteRequest": {
+        "type": "object",
+        "properties": {
+          "external_id": {
+            "type": "string",
+            "description": "Your own id for this estimate. Sending the same `external_id` + `external_source` again returns the estimate already created (200): nothing is changed and nothing is sent twice.",
+            "examples": [
+              "proposal-2026-0412"
+            ]
+          },
+          "external_source": {
+            "type": "string",
+            "examples": [
+              "proposal-builder"
+            ]
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customer_external_id": {
+            "type": "string"
+          },
+          "customer_external_source": {
+            "type": "string"
+          },
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "May be left out when the customer has exactly one property."
+          },
+          "property_external_id": {
+            "type": "string"
+          },
+          "property_external_source": {
+            "type": "string"
+          },
+          "equipment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "equipment_external_id": {
+            "type": "string"
+          },
+          "equipment_external_source": {
+            "type": "string"
+          },
+          "valid_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY-MM-DD`. Left out = the company's default validity. `null` = never expires.",
+            "examples": [
+              "2027-01-31"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "Internal note; the office sees it as the estimate's title.",
+            "examples": [
+              "Expansion tank failure, boiler room"
+            ]
+          },
+          "customer_note": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "Printed on the estimate for the customer."
+          },
+          "summary_of_work": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "Scope of work, shown above the options."
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The customer's own PO / work-order number.",
+            "examples": [
+              "PO-44821"
+            ]
+          },
+          "job_type": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "One of the company's job types, by name. An unknown name is ignored.",
+            "examples": [
+              "Service"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstimateWriteOption"
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "description": "One option = a single-scope estimate. Two to six = options the customer chooses between (Good / Better / Best)."
+          },
+          "send": {
+            "type": "object",
+            "properties": {
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "text",
+                  "both"
+                ],
+                "description": "`email` (default), `text`, or `both`. A text needs the Messaging add-on and a mobile number on the customer."
+              },
+              "emails": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "email"
+                },
+                "maxItems": 5,
+                "description": "Send to these addresses instead of the ones on the customer. This send only; the customer is not changed.",
+                "examples": [
+                  [
+                    "pat@example.com"
+                  ]
+                ]
+              },
+              "subject": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Email subject. Left out = the company's own template."
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 5000,
+                "description": "Email message. Left out = the company's own template."
+              },
+              "attach_pdf": {
+                "type": "boolean",
+                "description": "Attach the estimate PDF next to the review link. Default `false`."
+              }
+            },
+            "description": "Send the estimate to the customer as soon as it is created. Left out = it stays a draft for the office to review. `{}` sends by email to the address on file."
+          }
+        },
+        "required": [
+          "options"
+        ],
+        "description": "The customer can be given as a UUID or as `customer_external_id` + `customer_external_source`; property and equipment the same way. The server applies what the estimate builder applies: the company's terms and default validity, member discounts, tax settings and financing.",
+        "example": {
+          "customer_id": "3f0e9c1a-5b7d-4e2f-9a61-0c8d2b4e6f10",
+          "external_id": "proposal-2026-0412",
+          "external_source": "proposal-builder",
+          "notes": "Expansion tank failure, boiler room",
+          "summary_of_work": "Replace the failed expansion tank. Air vent and relief valve recommended at the same visit.",
+          "options": [
+            {
+              "items": [
+                {
+                  "name": "Expansion tank replacement",
+                  "quantity": 1,
+                  "unit_price": 485,
+                  "unit_cost": 142.5
+                },
+                {
+                  "name": "Labor",
+                  "quantity": 1.5,
+                  "unit_price": 165,
+                  "section": "Labor"
+                },
+                {
+                  "name": "High vent replacement",
+                  "unit_price": 145,
+                  "optional": true
+                },
+                {
+                  "name": "Relief valve replacement",
+                  "unit_price": 210,
+                  "optional": true
+                }
+              ]
+            }
+          ],
+          "send": {
+            "channel": "email"
+          }
+        }
+      },
+      "EstimateWriteOption": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The option's name as the customer sees it. Required when there is more than one option.",
+            "examples": [
+              "Better: 16 SEER system"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Short text under the option's name."
+          },
+          "discount_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percent off this option's lines."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EstimateWriteItem"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          }
+        }
+      },
+      "EstimateWriteItem": {
+        "type": "object",
+        "properties": {
+          "pricebook_item_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A price book item (`GET /pricebook`). When set, `name`, `unit_price` and `taxable` may be left out and are taken from the price book; send them to override."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "The line as the customer reads it. Required without `pricebook_item_id`.",
+            "examples": [
+              "Expansion tank replacement"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 6000,
+            "description": "Longer text under the name.",
+            "examples": [
+              "Remove the failed tank, install a new 4.4 gal tank, set the pre-charge."
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Default `1`.",
+            "examples": [
+              1
+            ]
+          },
+          "unit_price": {
+            "type": "number",
+            "description": "Price per unit, before tax. Required without `pricebook_item_id`.",
+            "examples": [
+              485
+            ]
+          },
+          "unit_cost": {
+            "type": "number",
+            "description": "What the shop pays per unit. Internal: never shown to the customer.",
+            "examples": [
+              142.5
+            ]
+          },
+          "taxable": {
+            "type": "boolean",
+            "description": "Default `true` (or the price book item's setting)."
+          },
+          "optional": {
+            "type": "boolean",
+            "description": "`true` makes the line an optional add-on: the customer sees it with a checkbox and it is not in the option's price until they tick it. Each option needs at least one line that is not optional."
+          },
+          "section": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Heading this line prints under.",
+            "examples": [
+              "Labor"
+            ]
+          }
+        }
+      },
+      "EstimateSendResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Estimate"
+          },
+          "send": {
+            "$ref": "#/components/schemas/EstimateSendResult"
+          }
+        }
+      },
+      "EstimateSendRequest": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email",
+              "text",
+              "both"
+            ],
+            "description": "`email` (default), `text`, or `both`. A text needs the Messaging add-on and a mobile number on the customer."
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "maxItems": 5,
+            "description": "Send to these addresses instead of the ones on the customer. This send only; the customer is not changed.",
+            "examples": [
+              [
+                "pat@example.com"
+              ]
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Email subject. Left out = the company's own template."
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "Email message. Left out = the company's own template."
+          },
+          "attach_pdf": {
+            "type": "boolean",
+            "description": "Attach the estimate PDF next to the review link. Default `false`."
+          },
+          "valid_until": {
+            "type": "string",
+            "description": "New `YYYY-MM-DD` validity date. Needed to send an estimate whose date has passed.",
+            "examples": [
+              "2027-01-31"
+            ]
+          }
+        }
+      },
       "InvoiceList": {
         "type": "object",
         "properties": {
@@ -11760,6 +12152,144 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Estimates"
+        ],
+        "summary": "Create an estimate",
+        "description": "Creates an estimate with its options and lines. One option makes a single-scope estimate; two to six make options the customer chooses between. A line with `optional: true` is an add-on the customer can tick on the review page.\n\nAdd `send` to email or text it to the customer in the same call; leave it out and the estimate stays a draft for the office to review. When a send was asked for, read `send.sent` in the answer: the estimate is created (201) even if the send could not go out (for example the customer has no email address), and `send.error` says why. Retry with `POST /estimates/{id}/send`.\n\nCreate only: an estimate is not edited through the API. Sending the same `external_id` + `external_source` again returns the estimate already there (200), unchanged and not sent again, so a retry never makes a duplicate.",
+        "security": [
+          {
+            "bearerAuth": [
+              "write"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "shell",
+            "label": "cURL",
+            "source": "curl -X POST https://api.runacall.com/v1/estimates \\\n  -H \"Authorization: Bearer rkc_live_...\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '<see request body schema>'"
+          },
+          {
+            "lang": "javascript",
+            "label": "Node.js",
+            "source": "const res = await fetch(\"https://api.runacall.com/v1/estimates\", {\n  method: \"POST\",\n  headers: {\n    Authorization: `Bearer ${process.env.RUNACALL_API_KEY}`,\n    \"Content-Type\": \"application/json\",\n  },\n  body: JSON.stringify({ /* see request body schema */ }),\n});\nconst data = await res.json();"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateWriteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK. An estimate with this `external_id` + `external_source` already exists; it is returned unchanged and nothing was sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateWriteResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateWriteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request — query parameter validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found (or exists in another org — existence is masked).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Concurrent INSERT race lost — another request with the same `external_id` + `external_source` won. Retry the same payload; the upsert will hit the existing row and return 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request body validation failed (Zod). Common causes: missing required field, unknown field (.strict()), `external_id` without `external_source`, FK reference not found in this organization, invalid job status transition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. Retry after the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/estimates/{id}": {
@@ -11960,6 +12490,149 @@
           },
           "404": {
             "description": "Resource not found (or exists in another org — existence is masked).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. Retry after the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/estimates/{id}/send": {
+      "post": {
+        "tags": [
+          "Estimates"
+        ],
+        "summary": "Send an estimate to the customer",
+        "description": "Emails or texts the customer the link to review and approve the estimate, and moves it to `sent`. An empty body sends by email to the address on file. Calling it again sends it again. A declined estimate cannot be sent; one whose validity date has passed needs a new `valid_until` (today or later), which is saved on the estimate. Fires the `estimate.sent` webhook.",
+        "security": [
+          {
+            "bearerAuth": [
+              "write"
+            ]
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "shell",
+            "label": "cURL",
+            "source": "curl -X POST https://api.runacall.com/v1/estimates/49f1efa6-9a3c-4287-8d12-2e8c79b3f50a/send \\\n  -H \"Authorization: Bearer rkc_live_...\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '<see request body schema>'"
+          },
+          {
+            "lang": "javascript",
+            "label": "Node.js",
+            "source": "const res = await fetch(\"https://api.runacall.com/v1/estimates/49f1efa6-9a3c-4287-8d12-2e8c79b3f50a/send\", {\n  method: \"POST\",\n  headers: {\n    Authorization: `Bearer ${process.env.RUNACALL_API_KEY}`,\n    \"Content-Type\": \"application/json\",\n  },\n  body: JSON.stringify({ /* see request body schema */ }),\n});\nconst data = await res.json();"
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Estimate UUID."
+            },
+            "required": true,
+            "description": "Estimate UUID.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateSendRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateSendResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request — query parameter validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found (or exists in another org — existence is masked).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Concurrent INSERT race lost — another request with the same `external_id` + `external_source` won. Retry the same payload; the upsert will hit the existing row and return 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request body validation failed (Zod). Common causes: missing required field, unknown field (.strict()), `external_id` without `external_source`, FK reference not found in this organization, invalid job status transition.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13784,6 +14457,26 @@
             },
             "required": false,
             "name": "active",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Items whose name contains this text, ignoring case."
+            },
+            "required": false,
+            "description": "Items whose name contains this text, ignoring case.",
+            "name": "name",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Items with exactly this part number, ignoring case. Part numbers can repeat."
+            },
+            "required": false,
+            "description": "Items with exactly this part number, ignoring case. Part numbers can repeat.",
+            "name": "part_number",
             "in": "query"
           }
         ],
