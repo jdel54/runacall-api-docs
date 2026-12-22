@@ -38,7 +38,7 @@
     },
     {
       "name": "Estimates",
-      "description": "Good/Better/Best estimates (read-only — push via Jobs)."
+      "description": "Estimates with one scope or several options. Create and send; not edited through the API."
     },
     {
       "name": "Invoices",
@@ -6290,7 +6290,7 @@
         "properties": {
           "sent": {
             "type": "boolean",
-            "description": "`true` when the estimate went out by at least one channel. When `false` the customer did not get it and `error` says why: call the send request again once it is fixed."
+            "description": "`true` when the estimate went out by at least one channel. When `false` the customer did not get it, `error` says why and no `estimate.sent` webhook fires: call the send request again once it is fixed."
           },
           "channel": {
             "type": "string",
@@ -6316,7 +6316,7 @@
               "string",
               "null"
             ],
-            "description": "Why it was not sent. With `channel: both` and `sent: true`, why the text half did not go out.",
+            "description": "Why it was not sent. With `channel: both` and `sent: true`, why the other half did not go out.",
             "examples": [
               "No email address. Enter an email to send the estimate."
             ]
@@ -6376,7 +6376,7 @@
               "string",
               "null"
             ],
-            "description": "`YYYY-MM-DD`. Left out = the company's default validity. `null` = never expires.",
+            "description": "`YYYY-MM-DD`, today or later. Left out = the company's default validity. `null` = never expires.",
             "examples": [
               "2027-01-31"
             ]
@@ -12527,7 +12527,7 @@
           "Estimates"
         ],
         "summary": "Send an estimate to the customer",
-        "description": "Emails or texts the customer the link to review and approve the estimate, and moves it to `sent`. An empty body sends by email to the address on file. Calling it again sends it again. A declined estimate cannot be sent; one whose validity date has passed needs a new `valid_until` (today or later), which is saved on the estimate. Fires the `estimate.sent` webhook.",
+        "description": "Emails or texts the customer the link to review and approve the estimate, and moves it to `sent`. An empty body sends by email to the address on file. Calling it again sends it again. A declined estimate cannot be sent; one whose validity date has passed needs a new `valid_until` (today or later), which is saved on the estimate.\n\nWhen it cannot go out at all (the company has estimate emails turned off, or there is no address that can receive email) the answer is a 422 that says why and the estimate is left as it was. With `channel: both` one half is enough: the other is explained in `send.error`. Fires the `estimate.sent` webhook once an email or a text has gone out.",
         "security": [
           {
             "bearerAuth": [
