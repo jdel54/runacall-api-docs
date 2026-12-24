@@ -5781,7 +5781,7 @@
               "string",
               "null"
             ],
-            "maxLength": 5000,
+            "maxLength": 10000,
             "examples": [
               "AC not cooling — possibly low refrigerant."
             ]
